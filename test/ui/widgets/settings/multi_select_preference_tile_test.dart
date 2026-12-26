@@ -180,6 +180,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Movies'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(settingsList),
