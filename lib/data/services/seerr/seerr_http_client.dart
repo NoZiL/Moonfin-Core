@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 import '../log_service.dart';
+import '../metadata_language.dart';
 import 'seerr_error.dart';
 import 'seerr_models.dart';
 
@@ -875,6 +876,7 @@ class SeerrHttpClient {
       queryParameters: {
         'start': ?start,
         'end': ?end,
+        'language': ?MetadataLanguage.textLanguage,
       },
       options: _authOptions(),
     );
@@ -888,6 +890,7 @@ class SeerrHttpClient {
       queryParameters: {
         'start': ?start,
         'end': ?end,
+        'language': ?MetadataLanguage.textLanguage,
       },
       options: _authOptions(),
     );

@@ -10,6 +10,7 @@ import '../models/aggregated_item.dart';
 import '../models/calendar_entry.dart';
 import '../models/upcoming_episode_info.dart';
 import '../repositories/seerr_repository.dart';
+import 'metadata_language.dart';
 import 'moonbase_endpoint.dart';
 import 'plugin_sync_service.dart';
 
@@ -60,7 +61,21 @@ class UpcomingEpisodeService {
   DateTime? _lastSonarrFetch;
   static const _cacheDuration = Duration(minutes: 30);
 
+  String? _language;
+
+  /// Episode titles come in the metadata language, so a new one starts over.
+  void _followLanguage() {
+    final language = MetadataLanguage.textLanguage;
+    if (language == _language) return;
+    _language = language;
+    _seriesCache.clear();
+    _inFlight.clear();
+    _sonarrByTvdb.clear();
+    _lastSonarrFetch = null;
+  }
+
   UpcomingEpisodeInfo? getCached(String seriesId) {
+    _followLanguage();
     final entry = _seriesCache[seriesId];
     return _stillHolds(entry) ? entry!.info : null;
   }
@@ -78,6 +93,7 @@ class UpcomingEpisodeService {
     required String seriesId,
     required Map<String, String?> providerIds,
   }) {
+    _followLanguage();
     final entry = _seriesCache[seriesId];
     if (_stillHolds(entry)) return Future.value(entry!.info);
 

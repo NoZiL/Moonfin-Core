@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:server_core/server_core.dart';
 
 import '../models/calendar_entry.dart';
+import '../services/metadata_language.dart';
 import '../services/moonbase_endpoint.dart';
 
 enum CalendarProblem {
@@ -102,7 +103,8 @@ class CalendarRepository {
     bool unmonitored = false,
     bool refresh = false,
   }) {
-    final cacheKey = '${_date(start)}|${_date(end)}|$unmonitored';
+    final language = MetadataLanguage.textLanguage;
+    final cacheKey = '${_date(start)}|${_date(end)}|$unmonitored|$language';
     final cached = _cache[cacheKey];
     if (!refresh &&
         cached != null &&
@@ -110,7 +112,7 @@ class CalendarRepository {
       return Future.value(cached.$2);
     }
     if (!refresh && _inFlight[cacheKey] != null) return _inFlight[cacheKey]!;
-    final future = _fetch(start, end, unmonitored)
+    final future = _fetch(start, end, unmonitored, language)
         .then((result) {
           if (result.problem == null) {
             _cache[cacheKey] = (DateTime.now(), result);
@@ -132,6 +134,7 @@ class CalendarRepository {
     DateTime start,
     DateTime end,
     bool unmonitored,
+    String? language,
   ) async {
     final ep = await moonbaseEndpoint(_client, _dio);
     if (ep == null) {
@@ -143,6 +146,8 @@ class CalendarRepository {
       'start': _date(start.subtract(const Duration(days: 1))),
       'end': _date(end.add(const Duration(days: 1))),
       if (unmonitored) 'unmonitored': 'true',
+      // Left out, Moonbase answers in the library's language.
+      'language': ?language,
     };
     final responses = await Future.wait([
       _get(ep, 'Sonarr', query),
